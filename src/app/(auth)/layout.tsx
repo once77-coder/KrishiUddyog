@@ -41,15 +41,28 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
 
       {/* ── Rain lines decoration ─────────────────────────── */}
       <div className="absolute inset-0 overflow-hidden pointer-events-none opacity-20">
-        {[...Array(12)].map((_, i) => (
+        {[
+          { height: '45%', duration: '2.1s', delay: '0s' },
+          { height: '60%', duration: '1.8s', delay: '0.5s' },
+          { height: '35%', duration: '2.4s', delay: '1.2s' },
+          { height: '55%', duration: '1.6s', delay: '0.3s' },
+          { height: '40%', duration: '2.0s', delay: '0.8s' },
+          { height: '65%', duration: '1.9s', delay: '1.5s' },
+          { height: '30%', duration: '2.3s', delay: '0.1s' },
+          { height: '50%', duration: '1.7s', delay: '0.9s' },
+          { height: '42%', duration: '2.2s', delay: '2.1s' },
+          { height: '58%', duration: '1.5s', delay: '0.4s' },
+          { height: '38%', duration: '2.0s', delay: '1.8s' },
+          { height: '62%', duration: '1.8s', delay: '0.7s' },
+        ].map((drop, i) => (
           <div
             key={i}
             className="absolute top-0 w-px"
             style={{
               left: `${5 + i * 8}%`,
-              height: `${30 + Math.random() * 40}%`,
+              height: drop.height,
               background: 'linear-gradient(180deg, transparent 0%, rgba(77,168,218,0.6) 50%, transparent 100%)',
-              animation: `rain-drop ${1.5 + Math.random() * 2}s ease-in ${Math.random() * 3}s infinite`,
+              animation: `rain-drop ${drop.duration} ease-in ${drop.delay} infinite`,
             }}
           />
         ))}

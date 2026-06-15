@@ -78,6 +78,7 @@ export default function Sidebar() {
           {navItems.map((item) => {
             const Icon = item.icon;
             const isActive = pathname === item.href;
+            const isAI = item.href === '/dashboard/assistant';
             return (
                <Link
                 key={item.name}
@@ -85,13 +86,26 @@ export default function Sidebar() {
                 onClick={closeMobileMenu}
                 title={!isExpanded ? item.name : undefined}
                 className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-                  isActive 
-                    ? (isDark ? 'bg-[rgba(63,163,77,0.2)] text-green-400 shadow-sm' : 'bg-green-100 text-green-800 shadow-sm')
+                  isActive
+                    ? (isDark
+                        ? 'text-green-400 shadow-sm'
+                        : 'text-green-800 shadow-sm')
                     : (isDark ? 'text-gray-400 hover:bg-gray-800 hover:text-green-400' : 'text-gray-600 hover:bg-green-50 hover:text-green-700')
                 } ${!isExpanded ? 'justify-center' : ''}`}
+                style={isActive ? {
+                  background: isDark
+                    ? 'linear-gradient(135deg, rgba(34,197,94,0.18), rgba(22,163,74,0.1))'
+                    : 'linear-gradient(135deg, rgba(34,197,94,0.15), rgba(22,163,74,0.08))',
+                  border: isDark ? '1px solid rgba(34,197,94,0.2)' : '1px solid rgba(34,197,94,0.15)',
+                } : {}}
               >
                 <Icon size={18} className={`flex-shrink-0 ${isActive ? (isDark ? 'text-green-400' : 'text-green-700') : 'text-gray-500'}`} />
-                {isExpanded && <span className="whitespace-nowrap">{item.name}</span>}
+                {isExpanded && (
+                  <span className="whitespace-nowrap flex-1">{item.name}</span>
+                )}
+                {isExpanded && isAI && !isActive && (
+                  <span className="text-[9px] font-bold px-1.5 py-0.5 rounded-full bg-gradient-to-r from-purple-500 to-blue-500 text-white flex-shrink-0">AI</span>
+                )}
               </Link>
             );
           })}

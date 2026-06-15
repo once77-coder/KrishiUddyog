@@ -4,7 +4,9 @@ import api from '@/lib/api';
 import { Listing, QUALITY_LABELS } from '@/types/marketplace.types';
 import { INDIAN_STATES } from '@/types/crop.types';
 import { useLanguageStore } from '@/store/languageStore';
+import { ShoppingCart } from 'lucide-react';
 import Image from 'next/image';
+
 
 export default function MarketplacePage() {
   const [listings, setListings] = useState<Listing[]>([]);
@@ -45,13 +47,18 @@ export default function MarketplacePage() {
 
   return (
     <div className="page-wrapper">
-      <div className="mb-8 flex items-start justify-between">
-        <div>
-          <h1 className="text-3xl font-bold mb-2">🛒 {t('marketplace.title', 'Buyer Marketplace')}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{t('marketplace.subtitle', 'Buy directly from farmers, no middlemen')}</p>
+      <div className="mb-8 text-center">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4" style={{ background: 'linear-gradient(135deg, #f97316, #ea580c)' }}>
+          <ShoppingCart className="text-white" size={28} />
         </div>
-        <a href="/dashboard/marketplace/create" className="btn-primary text-sm">
-          + {t('marketplace.listCrop', 'List Your Crop')}
+        <h1 className="text-3xl font-bold mb-2">🛒 {t('marketplace.title', 'Buyer Marketplace')}</h1>
+        <p style={{ color: 'var(--text-secondary)' }}>{t('marketplace.subtitle', 'Buy directly from farmers, no middlemen')}</p>
+      </div>
+
+      {/* List CTA */}
+      <div className="flex justify-end mb-4">
+        <a href="/dashboard/marketplace/create" className="btn-primary text-sm flex items-center gap-2">
+          <span className="text-lg">+</span> {t('marketplace.listCrop', 'List Your Crop')}
         </a>
       </div>
 

@@ -87,24 +87,31 @@ export default function AssistantPage() {
 
   return (
     <div className="page-wrapper flex flex-col" style={{ height: 'calc(100vh - 80px)' }}>
-      <div className="mb-6 flex items-center justify-between">
-        <div>
-          <h1 className="text-3xl font-bold mb-1">🤖 {t('assistant.title', 'KrishiMitra AI')}</h1>
-          <p style={{ color: 'var(--text-secondary)' }}>{t('assistant.subtitle', 'Your multilingual farming assistant')}</p>
+      <div className="mb-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-4">
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl flex-shrink-0" style={{ background: 'linear-gradient(135deg, #7c3aed, #2563eb)' }}>
+            <span className="text-2xl">🤖</span>
+          </div>
+          <div>
+            <h1 className="text-3xl font-bold">{t('assistant.title', 'KrishiMitra AI')}</h1>
+            <p style={{ color: 'var(--text-secondary)' }}>{t('assistant.subtitle', 'Your multilingual farming assistant')}</p>
+          </div>
         </div>
         <div className="flex items-center gap-3">
           <select
             id="assistant-language"
             value={language}
             onChange={(e) => setLanguage(e.target.value)}
-            className="input-field text-sm"
+            className="input-field text-sm py-2"
             style={{ width: 'auto' }}
           >
             {LANGUAGES.map((l) => (
               <option key={l.code} value={l.code}>{l.flag} {l.name}</option>
             ))}
           </select>
-          <button onClick={clearChat} className="btn-secondary text-sm py-2 px-3">🗑️ {t('assistant.clear', 'Clear')}</button>
+          <button onClick={clearChat} className="btn-secondary text-sm py-2 px-3 flex items-center gap-1.5">
+            🗑️ {t('assistant.clear', 'Clear')}
+          </button>
         </div>
       </div>
 

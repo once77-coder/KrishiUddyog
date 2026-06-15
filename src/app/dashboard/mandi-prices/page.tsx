@@ -3,6 +3,8 @@ import { useState } from 'react';
 import { useMandiPrices } from '@/hooks/useMandiPrices';
 import { INDIAN_STATES } from '@/types/crop.types';
 import { useLanguageStore } from '@/store/languageStore';
+import { TrendingUp } from 'lucide-react';
+
 
 const COMMODITIES = ['Wheat', 'Rice', 'Maize', 'Cotton', 'Soybean', 'Mustard', 'Onion', 'Potato', 'Tomato', 'Gram', 'Sugarcane', 'Turmeric'];
 
@@ -17,6 +19,9 @@ export default function MandiPricesPage() {
   return (
     <div className="page-wrapper">
       <div className="mb-8 text-center">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4" style={{ background: 'linear-gradient(135deg, #22c55e, #16a34a)' }}>
+          <TrendingUp className="text-white" size={28} />
+        </div>
         <h1 className="text-3xl font-bold mb-2">💰 {t('mandi.title', 'Live Mandi Prices')}</h1>
         <p style={{ color: 'var(--text-secondary)' }}>{t('mandi.subtitle', 'Real-time commodity prices from 7,000+ markets across India')}</p>
       </div>
@@ -75,8 +80,8 @@ export default function MandiPricesPage() {
       ) : (
         <div className="glass-card overflow-hidden">
           {prices.length === 0 ? (
-            <div className="p-12 text-center">
-              <div className="text-5xl mb-4">📊</div>
+            <div className="p-14 text-center">
+              <div className="text-5xl mb-3">📊</div>
               <h3 className="text-xl font-bold mb-2">{t('mandi.noData', 'No Data Found')}</h3>
               <p style={{ color: 'var(--text-secondary)' }}>{t('mandi.noDataSub', 'Try adjusting your filters or check back later for live prices.')}</p>
             </div>
@@ -114,9 +119,13 @@ export default function MandiPricesPage() {
                         <div>{price.state}</div>
                         <div className="text-xs" style={{ color: 'var(--text-muted)' }}>{price.district}</div>
                       </td>
-                      <td className="px-4 py-3 text-red-600">₹{price.minPrice?.toLocaleString()}</td>
-                      <td className="px-4 py-3 text-green-700">₹{price.maxPrice?.toLocaleString()}</td>
-                      <td className="px-4 py-3 font-bold gradient-text">₹{price.modalPrice?.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-red-600 font-medium">₹{price.minPrice?.toLocaleString()}</td>
+                      <td className="px-4 py-3 text-green-700 font-medium">₹{price.maxPrice?.toLocaleString()}</td>
+                      <td className="px-4 py-3">
+                        <span className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-sm font-extrabold" style={{ background: 'linear-gradient(135deg, rgba(22,163,74,0.1), rgba(34,197,94,0.08))', color: 'var(--color-primary)', border: '1px solid rgba(34,197,94,0.2)' }}>
+                          ₹{price.modalPrice?.toLocaleString()}
+                        </span>
+                      </td>
                       <td className="px-4 py-3 text-xs" style={{ color: 'var(--text-muted)' }}>
                         {new Date(price.arrivalDate).toLocaleDateString('en-IN')}
                       </td>

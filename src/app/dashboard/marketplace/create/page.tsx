@@ -92,9 +92,10 @@ export default function CreateListingPage() {
   return (
     <div className="max-w-4xl mx-auto p-6 space-y-8">
       <div className="flex items-center gap-4">
-        <button 
+        <button
           onClick={() => router.back()}
-          className="w-10 h-10 flex items-center justify-center rounded-full glass-card hover:bg-white/5 transition-colors"
+          className="w-10 h-10 flex items-center justify-center rounded-full glass-card hover:opacity-80 transition-opacity"
+          style={{ color: 'var(--text-secondary)' }}
         >
           ←
         </button>
@@ -104,14 +105,25 @@ export default function CreateListingPage() {
         </div>
       </div>
 
+      {/* Progress hint */}
+      <div className="flex items-center gap-3 text-sm">
+        {['Crop Details', 'Add Photos', 'Publish'].map((step, i) => (
+          <div key={step} className="flex items-center gap-2">
+            <span className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold ${i < 2 ? 'bg-green-500 text-white' : 'bg-green-100 text-green-700'}`}>{i + 1}</span>
+            <span style={{ color: i < 2 ? 'var(--text-primary)' : 'var(--text-muted)' }} className="font-medium">{step}</span>
+            {i < 2 && <span style={{ color: 'var(--text-muted)' }}>→</span>}
+          </div>
+        ))}
+      </div>
+
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Left Column - Details */}
           <div className="glass-card p-6 space-y-5">
-            <h2 className="text-xl font-bold border-b border-[rgba(255,255,255,0.1)] pb-3 mb-4">Crop Details</h2>
+            <h2 className="text-xl font-bold border-b pb-3 mb-4" style={{ borderColor: 'var(--bg-border)' }}>Crop Details</h2>
             
             <div className="space-y-2">
-              <label className="text-sm font-semibold flex items-center gap-2 text-gray-300">
+              <label className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
                 <Sprout size={16} className="text-[#3FA34D]" /> Crop Name *
               </label>
               <select 
@@ -128,7 +140,7 @@ export default function CreateListingPage() {
             </div>
 
             <div className="space-y-2">
-              <label className="text-sm font-semibold flex items-center gap-2 text-gray-300">
+              <label className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
                 <Tag size={16} className="text-[#3FA34D]" /> Variety
               </label>
               <input 
@@ -142,7 +154,7 @@ export default function CreateListingPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-semibold flex items-center gap-2 text-gray-300">
+                <label className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
                   <Package size={16} className="text-[#3FA34D]" /> Quantity *
                 </label>
                 <input 
@@ -156,7 +168,7 @@ export default function CreateListingPage() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-gray-300">Unit</label>
+                <label className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Unit</label>
                 <select 
                   className="input-field w-full"
                   value={formData.unit}
@@ -171,7 +183,7 @@ export default function CreateListingPage() {
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <label className="text-sm font-semibold flex items-center gap-2 text-gray-300">
+                <label className="text-sm font-semibold flex items-center gap-2" style={{ color: 'var(--text-secondary)' }}>
                   <DollarSign size={16} className="text-[#3FA34D]" /> Price per Unit *
                 </label>
                 <input 
@@ -185,7 +197,7 @@ export default function CreateListingPage() {
                 />
               </div>
               <div className="space-y-2">
-                <label className="text-sm font-semibold text-gray-300">Quality</label>
+                <label className="text-sm font-semibold" style={{ color: 'var(--text-secondary)' }}>Quality</label>
                 <select 
                   className="input-field w-full"
                   value={formData.quality}
@@ -202,7 +214,7 @@ export default function CreateListingPage() {
           {/* Right Column - Images & Extras */}
           <div className="space-y-6">
             <div className="glass-card p-6 space-y-4">
-              <h2 className="text-xl font-bold border-b border-[rgba(255,255,255,0.1)] pb-3 mb-4">Photos (Optional)</h2>
+              <h2 className="text-xl font-bold border-b pb-3 mb-4" style={{ borderColor: 'var(--bg-border)' }}>Photos (Optional)</h2>
               
               <div className="grid grid-cols-2 gap-3">
                 {imagePreviews.map((preview, idx) => (
@@ -233,11 +245,11 @@ export default function CreateListingPage() {
                   </label>
                 )}
               </div>
-              <p className="text-xs text-gray-500">Upload up to 4 images to attract more buyers.</p>
+              <p className="text-xs mt-1" style={{ color: 'var(--text-muted)' }}>Upload up to 4 images to attract more buyers.</p>
             </div>
 
             <div className="glass-card p-6 space-y-4">
-              <h2 className="text-xl font-bold border-b border-[rgba(255,255,255,0.1)] pb-3 mb-4">Additional Details</h2>
+              <h2 className="text-xl font-bold border-b pb-3 mb-4" style={{ borderColor: 'var(--bg-border)' }}>Additional Details</h2>
               <textarea 
                 placeholder="Describe your crop, farming methods, or any specific requirements for buyers..." 
                 className="input-field w-full h-24 resize-none"
@@ -249,10 +261,11 @@ export default function CreateListingPage() {
         </div>
 
         <div className="flex justify-end gap-4 pt-4">
-          <button 
-            type="button" 
+          <button
+            type="button"
             onClick={() => router.back()}
-            className="px-6 py-3 rounded-xl font-bold text-gray-400 hover:text-white transition-colors"
+            className="px-6 py-3 rounded-xl font-bold transition-colors"
+            style={{ color: 'var(--text-secondary)', background: 'var(--bg-muted)', border: '1px solid var(--bg-border)' }}
           >
             Cancel
           </button>

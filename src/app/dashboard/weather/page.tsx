@@ -2,16 +2,19 @@
 import React from 'react';
 import { useWeather } from '@/hooks/useWeather';
 import { useLanguageStore } from '@/store/languageStore';
+import { useUIStore } from '@/store/uiStore';
 import { CloudSun, CloudRain, Wind, Droplets, ThermometerSun, AlertTriangle, RefreshCw, Sun, MapPin } from 'lucide-react';
 
 export default function WeatherPage() {
   const { data, loading, error, refetch } = useWeather();
+  const { theme } = useUIStore();
+  const isDark = theme === 'dark';
 
   if (loading) {
     return (
       <div className="p-6 max-w-5xl mx-auto min-h-[60vh] flex flex-col items-center justify-center">
         <div className="w-12 h-12 rounded-full border-4 border-green-600 border-t-transparent animate-spin mb-4" />
-        <p className="text-gray-500 font-medium animate-pulse">Fetching live satellite telemetry...</p>
+        <p className="font-medium animate-pulse" style={{ color: 'var(--text-secondary)' }}>Fetching live satellite telemetry...</p>
       </div>
     );
   }
@@ -19,10 +22,10 @@ export default function WeatherPage() {
   if (error || !data) {
     return (
       <div className="p-6 max-w-5xl mx-auto">
-        <div className="bg-red-50 border border-red-200 rounded-2xl p-8 text-center">
+        <div className={`border rounded-2xl p-8 text-center ${isDark ? 'bg-red-950/20 border-red-900/30' : 'bg-red-50 border-red-200'}`}>
           <AlertTriangle className="mx-auto text-red-500 mb-4" size={48} />
-          <h2 className="text-xl font-bold text-red-700 mb-2">Unable to load weather</h2>
-          <p className="text-red-600/80 mb-6">{error || 'Something went wrong.'}</p>
+          <h2 className={`text-xl font-bold mb-2 ${isDark ? 'text-red-400' : 'text-red-700'}`}>Unable to load weather</h2>
+          <p className={`text-sm mb-6 ${isDark ? 'text-red-300/80' : 'text-red-600/80'}`}>{error || 'Something went wrong.'}</p>
           <button onClick={refetch} className="btn-primary inline-flex items-center gap-2">
             <RefreshCw size={18} /> Retry
           </button>
@@ -38,22 +41,22 @@ export default function WeatherPage() {
   const todayForecasts = data.forecast?.list?.slice(0, 5) || [];
 
   return (
-    <div className="p-4 md:p-6 max-w-5xl mx-auto space-y-6">
-      <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 mb-6">
-        <div>
-          <h1 className="text-3xl font-extrabold text-gray-800 flex items-center gap-3">
-            <CloudSun className="text-orange-500" size={32} />
-            AgriWeather
-            {data.isMock && (
-              <span className="text-xs px-2 py-1 bg-yellow-100 text-yellow-800 rounded-full font-bold ml-2 border border-yellow-200 uppercase">
-                Demo Mode
-              </span>
-            )}
-          </h1>
-          <p className="text-gray-500 font-medium mt-1">Live telemetry and hyper-local forecasting</p>
+    <div className="page-wrapper space-y-6">
+      <div className="mb-8 text-center">
+        <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-4" style={{ background: 'linear-gradient(135deg, #fb923c, #f97316)' }}>
+          <CloudSun size={28} className="text-white" />
         </div>
-        <div className="flex items-center gap-2 text-sm bg-blue-50 text-blue-700 px-4 py-2 rounded-full font-bold border border-blue-100">
-          <MapPin size={16} />
+        <h1 className="text-3xl font-bold mb-2 flex items-center justify-center gap-2">
+          ⛅ AgriWeather
+          {data.isMock && (
+            <span className={`text-xs px-2 py-1 rounded-full font-bold border uppercase ${isDark ? 'bg-yellow-950/20 text-yellow-500 border-yellow-900/30' : 'bg-yellow-100 text-yellow-800 border-yellow-200'}`}>
+              Demo
+            </span>
+          )}
+        </h1>
+        <p style={{ color: 'var(--text-secondary)' }}>Live telemetry and hyper-local forecasting</p>
+        <div className={`inline-flex items-center gap-2 text-sm px-4 py-2 rounded-full font-bold border mt-3 ${isDark ? 'bg-blue-950/20 text-blue-400 border-blue-900/30' : 'bg-blue-50 text-blue-700 border-blue-100'}`}>
+          <MapPin size={14} />
           {current.name || 'Unknown Location'} ({current.sys.country})
         </div>
       </div>
@@ -100,16 +103,37 @@ export default function WeatherPage() {
         {/* Actionable Insights */}
         <div className="glass-card p-6 flex flex-col justify-between">
            <div>
-              <h3 className="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <h3 className="text-lg font-bold mb-4 flex items-center gap-2" style={{ color: 'var(--text-primary)' }}>
                 <AlertTriangle size={18} className="text-orange-500" /> Farming Insights
               </h3>
-              <div className="space-y-4">
-                <div className="bg-green-50 text-green-800 p-3 rounded-xl border border-green-100 text-sm font-medium">
-                  ✅ Good time for fertilizer application. Low chance of rain wash-off in the next 12 hours.
-                </div>
-                <div className="bg-blue-50 text-blue-800 p-3 rounded-xl border border-blue-100 text-sm font-medium">
-                  💧 Soil moisture likely decreasing. Prepare for irrigation if last watered \u003e 3 days ago.
-                </div>
+              <div className="space-y-3">
+                {current.main.humidity < 50 ? (
+                  <div className={`p-3 rounded-xl border text-sm font-medium flex items-start gap-2 ${isDark ? 'bg-blue-950/20 text-blue-300 border-blue-900/30' : 'bg-blue-50 text-blue-800 border-blue-100'}`}>
+                    <span>💧</span>
+                    <span>Low humidity ({current.main.humidity}%). Consider irrigation – soil may be drying faster than usual.</span>
+                  </div>
+                ) : (
+                  <div className={`p-3 rounded-xl border text-sm font-medium flex items-start gap-2 ${isDark ? 'bg-green-950/20 text-green-300 border-green-900/30' : 'bg-green-50 text-green-800 border-green-100'}`}>
+                    <span>✅</span>
+                    <span>Humidity at {current.main.humidity}%. Good conditions for crop growth.</span>
+                  </div>
+                )}
+                {(current.main.temp > 38) ? (
+                  <div className={`p-3 rounded-xl border text-sm font-medium flex items-start gap-2 ${isDark ? 'bg-red-950/20 text-red-300 border-red-900/30' : 'bg-red-50 text-red-800 border-red-100'}`}>
+                    <span>🌡️</span>
+                    <span>Heat warning: {Math.round(current.main.temp)}°C. Avoid midday irrigation and protect heat-sensitive crops.</span>
+                  </div>
+                ) : isRainy ? (
+                  <div className={`p-3 rounded-xl border text-sm font-medium flex items-start gap-2 ${isDark ? 'bg-yellow-950/20 text-yellow-300 border-yellow-900/30' : 'bg-yellow-50 text-yellow-800 border-yellow-100'}`}>
+                    <span>🌧️</span>
+                    <span>Rain detected. Delay pesticide/fertilizer spray to avoid wash-off. Good for soil moisture.</span>
+                  </div>
+                ) : (
+                  <div className={`p-3 rounded-xl border text-sm font-medium flex items-start gap-2 ${isDark ? 'bg-green-950/20 text-green-300 border-green-900/30' : 'bg-green-50 text-green-800 border-green-100'}`}>
+                    <span>🌿</span>
+                    <span>Good time for fertilizer application. Low chance of rain wash-off in the next 12 hours.</span>
+                  </div>
+                )}
               </div>
            </div>
            <button className="btn-secondary w-full mt-6">View Full Advisory</button>
@@ -118,17 +142,17 @@ export default function WeatherPage() {
 
       {/* Hourly Forecast */}
       <div className="glass-card p-6">
-        <h3 className="text-lg font-bold text-gray-800 mb-6">Today&apos;s Forecast</h3>
+        <h3 className="text-lg font-bold mb-6" style={{ color: 'var(--text-primary)' }}>Today&apos;s Forecast</h3>
         <div className="grid grid-cols-2 md:grid-cols-5 gap-4">
           {todayForecasts.map((forecast, idx) => {
             const timeStr = new Date(forecast.dt * 1000).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
             return (
-              <div key={idx} className="bg-gray-50 border border-gray-100 rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-shadow">
-                <span className="text-sm font-bold text-gray-500 mb-2">{timeStr}</span>
+              <div key={idx} className="rounded-xl p-4 flex flex-col items-center text-center hover:shadow-md transition-shadow" style={{ background: 'var(--bg-muted)', border: '1px solid var(--bg-border)' }}>
+                <span className="text-sm font-bold mb-2" style={{ color: 'var(--text-muted)' }}>{timeStr}</span>
                 <div className="text-blue-500 mb-2">
                   {forecast.weather[0]?.main.includes('Rain') ? <CloudRain size={24} /> : <Sun size={24} className="text-orange-400" />}
                 </div>
-                <span className="text-xl font-bold text-gray-800 mb-1">{Math.round(forecast.main.temp)}°C</span>
+                <span className="text-xl font-bold mb-1" style={{ color: 'var(--text-primary)' }}>{Math.round(forecast.main.temp)}°C</span>
                 <span className="text-xs text-blue-600 font-bold bg-blue-100 px-2 py-0.5 rounded flex items-center gap-1">
                   <Droplets size={10} /> {Math.round((forecast.pop || 0) * 100)}%
                 </span>

@@ -5,11 +5,14 @@ import { useDiseaseDetection } from '@/hooks/useDiseaseDetection';
 import { COMMON_CROPS, SEVERITY_CONFIG, DiseaseReport } from '@/types/disease.types';
 import { INDIAN_STATES } from '@/types/crop.types';
 import { useLanguageStore } from '@/store/languageStore';
+import { useUIStore } from '@/store/uiStore';
 import Image from 'next/image';
 
 export default function DiseaseDetectionPage() {
   const { detect, loading, error, result, setResult } = useDiseaseDetection();
   const { t } = useLanguageStore();
+  const { theme } = useUIStore();
+  const isDark = theme === 'dark';
   const [preview, setPreview] = useState<string | null>(null);
   const [selectedFile, setSelectedFile] = useState<File | null>(null);
   const [cropType, setCropType] = useState('');
@@ -109,11 +112,19 @@ export default function DiseaseDetectionPage() {
         <div>
           {loading && (
             <div className="glass-card p-8 text-center">
-              <div className="text-5xl mb-4 float">🔬</div>
+              <div className="relative w-24 h-24 mx-auto mb-6">
+                <div className="absolute inset-0 rounded-full border-4 border-green-200 animate-pulse" />
+                <div className="absolute inset-2 rounded-full border-4 border-green-400 border-t-transparent animate-spin" />
+                <div className="absolute inset-0 flex items-center justify-center text-4xl">🔬</div>
+              </div>
               <h3 className="text-xl font-bold mb-2">{t('disease.analyzing', 'Analyzing crop...')}</h3>
               <p style={{ color: 'var(--text-secondary)' }}>{t('disease.analyzingSub', 'Gemini Vision AI is examining the image')}</p>
               <div className="mt-6 space-y-2">
-                {[1, 2, 3].map((i) => <div key={i} className="skeleton h-14 rounded-xl" />)}
+                {['Scanning leaf patterns...', 'Identifying disease markers...', 'Generating treatment plan...'].map((step, i) => (
+                  <div key={i} className="skeleton h-12 rounded-xl flex items-center px-4">
+                    <span className="text-xs font-medium opacity-0">{step}</span>
+                  </div>
+                ))}
               </div>
             </div>
           )}
@@ -176,11 +187,17 @@ export default function DiseaseDetectionPage() {
               )}
 
               {result.diagnosis.isHealthy && (
-                <div className="p-4 rounded-xl" style={{ background: 'rgba(34, 197, 94, 0.05)', border: '1px solid rgba(34, 197, 94, 0.2)' }}>
-                  <p className="text-green-700 font-semibold">✅ {t('disease.healthy', 'Your crop is healthy!')}</p>
-                  <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
-                    {t('disease.healthyDesc', 'Continue your current care routine and monitor regularly.')}
+                <div className="p-5 rounded-xl text-center" style={{ background: 'linear-gradient(135deg, rgba(34,197,94,0.1), rgba(16,185,129,0.05))', border: '2px solid rgba(34,197,94,0.2)' }}>
+                  <div className="text-5xl mb-3 float">🎉</div>
+                  <p className="text-green-700 font-extrabold text-lg">{t('disease.healthy', 'Your crop is healthy!')}</p>
+                  <p className="text-sm mt-2" style={{ color: 'var(--text-secondary)' }}>
+                    {t('disease.healthyDesc', 'No disease detected. Continue your current care routine and monitor regularly.')}
                   </p>
+                  <div className="mt-4 grid grid-cols-3 gap-2">
+                    {['💧 Watered', '🌱 Growing', '☀️ Healthy'].map(tip => (
+                      <div key={tip} className={`text-xs font-bold rounded-lg p-2 ${isDark ? 'text-green-400 bg-green-950/20 border border-green-900/30' : 'text-green-700 bg-green-50 border border-green-100'}`}>{tip}</div>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>
@@ -188,18 +205,24 @@ export default function DiseaseDetectionPage() {
 
           {!result && !loading && (
             <div className="glass-card p-8 text-center">
-              <div className="text-6xl mb-4">🔬</div>
+              <div className="text-6xl mb-4 float">🔬</div>
               <h3 className="text-xl font-bold mb-2">{t('disease.readyTitle', 'Disease Detection Ready')}</h3>
-              <p className="mb-4" style={{ color: 'var(--text-secondary)' }}>
+              <p className="mb-6" style={{ color: 'var(--text-secondary)' }}>
                 {t('disease.readyDesc', 'Upload a clear photo of your crop leaves or affected area')}
               </p>
-              <div className="space-y-2 text-left">
+              <div className="grid grid-cols-1 gap-3 text-left">
                 {[
-                  t('disease.tipLight', 'Take photo in good lighting'),
-                  t('disease.tipFocus', 'Focus on affected leaves or stem'),
-                  t('disease.tipAngles', 'Capture multiple angles if possible')
-                ].map((tip) => (
-                  <p key={tip} className="text-sm" style={{ color: 'var(--text-muted)' }}>✓ {tip}</p>
+                  { icon: '☀️', tip: t('disease.tipLight', 'Take photo in good lighting'), desc: 'Natural daylight works best' },
+                  { icon: '🔍', tip: t('disease.tipFocus', 'Focus on affected leaves or stem'), desc: 'Zoom in to show symptoms clearly' },
+                  { icon: '📸', tip: t('disease.tipAngles', 'Capture multiple angles if possible'), desc: 'Front and back of leaves' },
+                ].map(({ icon, tip, desc }) => (
+                  <div key={tip} className="flex items-start gap-3 p-3 rounded-xl text-left" style={{ background: 'var(--bg-muted)', border: '1px solid var(--bg-border)' }}>
+                    <span className="text-xl flex-shrink-0">{icon}</span>
+                    <div>
+                      <p className="text-sm font-semibold" style={{ color: 'var(--text-primary)' }}>{tip}</p>
+                      <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>{desc}</p>
+                    </div>
+                  </div>
                 ))}
               </div>
             </div>

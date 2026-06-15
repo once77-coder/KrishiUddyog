@@ -1,4 +1,5 @@
 import { create } from 'zustand';
+import { persist } from 'zustand/middleware';
 
 interface UIStore {
   isSidebarOpen: boolean;
@@ -12,15 +13,24 @@ interface UIStore {
   toggleTheme: () => void;
 }
 
-export const useUIStore = create<UIStore>((set) => ({
-  isSidebarOpen: true,
-  isMobileMenuOpen: false,
-  isLoading: false,
-  theme: 'dark',
+export const useUIStore = create<UIStore>()(
+  persist(
+    (set) => ({
+      isSidebarOpen: true,
+      isMobileMenuOpen: false,
+      isLoading: false,
+      theme: 'dark',
 
-  toggleSidebar: () => set((s) => ({ isSidebarOpen: !s.isSidebarOpen })),
-  toggleMobileMenu: () => set((s) => ({ isMobileMenuOpen: !s.isMobileMenuOpen })),
-  closeMobileMenu: () => set({ isMobileMenuOpen: false }),
-  setLoading: (loading) => set({ isLoading: loading }),
-  toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
-}));
+      toggleSidebar: () => set((s) => ({ isSidebarOpen: !s.isSidebarOpen })),
+      toggleMobileMenu: () => set((s) => ({ isMobileMenuOpen: !s.isMobileMenuOpen })),
+      closeMobileMenu: () => set({ isMobileMenuOpen: false }),
+      setLoading: (loading) => set({ isLoading: loading }),
+      toggleTheme: () => set((s) => ({ theme: s.theme === 'dark' ? 'light' : 'dark' })),
+    }),
+    {
+      name: 'agriconnect-ui',
+      partialize: (state) => ({ theme: state.theme, isSidebarOpen: state.isSidebarOpen }),
+    }
+  )
+);
+
