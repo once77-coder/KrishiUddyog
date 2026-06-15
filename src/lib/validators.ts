@@ -1,17 +1,19 @@
 import { z } from 'zod';
+import { normalizeIndianPhone } from './phone';
+
+const indianPhoneSchema = z.preprocess(
+  (value) => (typeof value === 'string' ? normalizeIndianPhone(value) : value),
+  z.string().regex(/^[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian mobile number')
+);
 
 export const loginSchema = z.object({
-  phone: z
-    .string()
-    .regex(/^[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian mobile number'),
+  phone: indianPhoneSchema,
   password: z.string().min(6, 'Password must be at least 6 characters'),
 });
 
 export const registerSchema = z.object({
   name: z.string().min(2, 'Name must be at least 2 characters').max(100),
-  phone: z
-    .string()
-    .regex(/^[6-9]\d{9}$/, 'Please enter a valid 10-digit Indian mobile number'),
+  phone: indianPhoneSchema,
   password: z.string().min(6, 'Password must be at least 6 characters'),
   confirmPassword: z.string(),
   role: z.enum(['farmer', 'buyer']).optional().default('farmer'),

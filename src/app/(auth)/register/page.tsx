@@ -4,6 +4,7 @@ import { useForm, SubmitHandler } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '@/hooks/useAuth';
 import { registerSchema, RegisterFormData } from '@/lib/validators';
+import { normalizeIndianPhone } from '@/lib/phone';
 import { INDIAN_STATES } from '@/types/crop.types';
 import { LANGUAGES } from '@/lib/constants';
 
@@ -16,7 +17,10 @@ export default function RegisterPage() {
 
   const onSubmit = async (data: RegisterFormData) => {
     const { confirmPassword, ...registerData } = data;
-    await registerUser(registerData);
+    await registerUser({
+      ...registerData,
+      phone: normalizeIndianPhone(registerData.phone),
+    });
   };
 
   return (
@@ -45,7 +49,7 @@ export default function RegisterPage() {
           <label className="block text-sm font-medium mb-2" style={{ color: 'var(--text-secondary)' }}>
             📱 Mobile Number
           </label>
-          <input id="reg-phone" {...register('phone')} type="tel" placeholder="10-digit number" className="input-field" maxLength={10} />
+          <input id="reg-phone" {...register('phone')} type="tel" placeholder="10-digit number" className="input-field" maxLength={14} inputMode="numeric" autoComplete="tel" />
           {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone.message}</p>}
         </div>
 

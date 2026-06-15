@@ -1,8 +1,9 @@
 import axios from 'axios';
 
-let API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:5000/api/v1';
+// Use same-origin `/api/v1` in dev (proxied by Next.js rewrites) to avoid CORS / port issues.
+let API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || '/api/v1';
 
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && API_BASE_URL.startsWith('http')) {
   if (window.location.hostname !== 'localhost' && API_BASE_URL.includes('localhost')) {
     API_BASE_URL = API_BASE_URL.replace('localhost', window.location.hostname);
   }
@@ -32,7 +33,10 @@ api.interceptors.request.use(
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401 && typeof window !== 'undefined') {
+    // Check if the original request was an auth request (login/register)
+    const isAuthRequest = error.config?.url?.includes('/auth/login') || error.config?.url?.includes('/auth/register');
+    
+    if (error.response?.status === 401 && typeof window !== 'undefined' && !isAuthRequest) {
       // Clear all auth storage
       localStorage.removeItem('agriconnect_token');
       localStorage.removeItem('agriconnect_user');

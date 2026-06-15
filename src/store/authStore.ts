@@ -19,9 +19,12 @@ interface AuthStore {
   token: string | null;
   user: User | null;
   isAuthenticated: boolean;
+  hasHydrated: boolean;
   setAuth: (data: AuthResponse) => void;
   logout: () => void;
   updateUser: (user: Partial<User>) => void;
+  setHasHydrated: (value: boolean) => void;
+  syncAuthState: () => void;
 }
 
 export const useAuthStore = create<AuthStore>()(
@@ -30,11 +33,22 @@ export const useAuthStore = create<AuthStore>()(
       token: null,
       user: null,
       isAuthenticated: false,
+      hasHydrated: false,
+
+      setHasHydrated: (value: boolean) => set({ hasHydrated: value }),
+
+      syncAuthState: () =>
+        set((state) => {
+          const authenticated = !!state.token;
+          if (authenticated) setAuthCookie();
+          else clearAuthCookie();
+          return { isAuthenticated: authenticated };
+        }),
 
       setAuth: (data: AuthResponse) => {
         localStorage.setItem('agriconnect_token', data.token);
         setAuthCookie();
-        set({ token: data.token, user: data.user, isAuthenticated: true });
+        set({ token: data.token, user: data.user, isAuthenticated: true, hasHydrated: true });
       },
 
       logout: () => {
@@ -44,7 +58,7 @@ export const useAuthStore = create<AuthStore>()(
         localStorage.removeItem('agriconnect-auth'); // Zustand persist key
         sessionStorage.clear();
         clearAuthCookie();
-        set({ token: null, user: null, isAuthenticated: false });
+        set({ token: null, user: null, isAuthenticated: false, hasHydrated: true });
       },
 
       updateUser: (updates: Partial<User>) =>
@@ -54,7 +68,11 @@ export const useAuthStore = create<AuthStore>()(
     }),
     {
       name: 'agriconnect-auth',
-      partialize: (state) => ({ token: state.token, user: state.user, isAuthenticated: state.isAuthenticated }),
+      partialize: (state) => ({ token: state.token, user: state.user }),
+      onRehydrateStorage: () => (state) => {
+        state?.syncAuthState();
+        state?.setHasHydrated(true);
+      },
     }
   )
 );

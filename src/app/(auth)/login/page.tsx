@@ -4,15 +4,24 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useAuth } from '@/hooks/useAuth';
 import { loginSchema, LoginFormData } from '@/lib/validators';
+import { normalizeIndianPhone } from '@/lib/phone';
 
 export default function LoginPage() {
   const { login, loading, error } = useAuth();
-  const { register, handleSubmit, formState: { errors } } = useForm<LoginFormData>({
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
   });
 
   const onSubmit = async (data: LoginFormData) => {
-    await login(data);
+    await login({
+      ...data,
+      phone: normalizeIndianPhone(data.phone),
+    });
+  };
+
+  const fillDemoCredentials = () => {
+    setValue('phone', '9876543210', { shouldValidate: true });
+    setValue('password', 'password123', { shouldValidate: true });
   };
 
   return (
@@ -39,7 +48,9 @@ export default function LoginPage() {
             type="tel"
             placeholder="Enter 10-digit mobile number"
             className="input-field"
-            maxLength={10}
+            maxLength={14}
+            inputMode="numeric"
+            autoComplete="tel"
           />
           {errors.phone && <p className="text-red-400 text-xs mt-1">{errors.phone.message}</p>}
         </div>
@@ -78,10 +89,18 @@ export default function LoginPage() {
       </p>
 
       {/* Demo credentials */}
-      <div className="mt-4 p-3 rounded-xl" style={{ background: 'var(--bg-muted)', border: '1px solid var(--bg-border)' }}>
+      <div className="mt-4 p-3 rounded-xl w-full" style={{ background: 'var(--bg-muted)', border: '1px solid var(--bg-border)' }}>
         <p className="text-xs font-semibold mb-1" style={{ color: 'var(--text-muted)' }}>🧪 Demo Credentials</p>
         <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Phone: 9876543210</p>
-        <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>Password: password123</p>
+        <p className="text-xs mb-2" style={{ color: 'var(--text-secondary)' }}>Password: password123</p>
+        <button
+          type="button"
+          onClick={fillDemoCredentials}
+          className="text-xs font-semibold w-full py-2 rounded-lg"
+          style={{ color: 'var(--color-primary)', background: 'rgba(63,163,77,0.1)' }}
+        >
+          Use demo account
+        </button>
       </div>
     </div>
   );
