@@ -16,11 +16,22 @@ export const useAuth = () => {
     setError(null);
     try {
       const { data } = await api.post('/auth/login', credentials);
+      if (!data?.data?.token) {
+        throw new Error('Invalid login response from server');
+      }
       setAuth(data.data);
-      router.push('/dashboard');
+      window.location.assign('/dashboard');
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Login failed. Please try again.';
-      setError(msg);
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string; code?: string };
+      const msg =
+        axiosErr?.response?.data?.message ||
+        (axiosErr?.code === 'ERR_NETWORK' ? 'Cannot reach the server. Please check that the backend is running.' : null) ||
+        axiosErr?.message ||
+        'Login failed. Please try again.';
+      const friendlyMsg = msg.toLowerCase().includes('invalid phone')
+        ? 'Wrong phone number or password. Tap "Use demo account" or register a new account.'
+        : msg;
+      setError(friendlyMsg);
     } finally {
       setLoading(false);
     }
@@ -31,10 +42,18 @@ export const useAuth = () => {
     setError(null);
     try {
       const { data } = await api.post('/auth/register', formData);
+      if (!data?.data?.token) {
+        throw new Error('Invalid registration response from server');
+      }
       setAuth(data.data);
-      router.push('/dashboard');
+      window.location.assign('/dashboard');
     } catch (err: unknown) {
-      const msg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message || 'Registration failed. Please try again.';
+      const axiosErr = err as { response?: { data?: { message?: string } }; message?: string; code?: string };
+      const msg =
+        axiosErr?.response?.data?.message ||
+        (axiosErr?.code === 'ERR_NETWORK' ? 'Cannot reach the server. Please check that the backend is running.' : null) ||
+        axiosErr?.message ||
+        'Registration failed. Please try again.';
       setError(msg);
     } finally {
       setLoading(false);

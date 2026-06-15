@@ -5,6 +5,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
+import { useDashboard } from '@/hooks/useDashboard';
+import { SEVERITY_CONFIG } from '@/types/disease.types';
 import { 
   CloudSun, Mic, Droplet, Wind, Umbrella, ArrowRight, 
   TrendingUp, Microscope, ShoppingCart, Truck, Leaf, 
@@ -15,10 +17,27 @@ export default function DashboardPage() {
   const { user } = useAuthStore();
   const { theme } = useUIStore();
   const router = useRouter();
-  const userName = user?.name || 'Ramesh Kumar';
-  
+  const { weather, mandiPrices, diseaseReports, logistics, seasonalCrops, alerts, loading } = useDashboard();
+  const userName = user?.name || 'Farmer';
+
   const isDark = theme === 'dark';
   const [aiQuery, setAiQuery] = useState('');
+
+  // Time-of-day greeting
+  const getGreeting = () => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return 'Good Morning';
+    if (hour >= 12 && hour < 17) return 'Good Afternoon';
+    if (hour >= 17 && hour < 21) return 'Good Evening';
+    return 'Good Night';
+  };
+  const getGreetingEmoji = () => {
+    const hour = new Date().getHours();
+    if (hour >= 5 && hour < 12) return '🌅';
+    if (hour >= 12 && hour < 17) return '☀️';
+    if (hour >= 17 && hour < 21) return '🌇';
+    return '🌙';
+  };
 
   const exploreFeatures = [
     { name: 'Disease Scan', desc: 'Detect crop diseases using AI', icon: Microscope, color: isDark ? 'text-green-400' : 'text-green-600', bg: isDark ? 'bg-[rgba(34,197,94,0.15)]' : 'bg-green-50', href: '/dashboard/disease-detection' },
@@ -36,6 +55,16 @@ export default function DashboardPage() {
       router.push('/dashboard/assistant');
     }
   };
+
+  const cropEmoji = (name: string) => {
+    const map: Record<string, string> = {
+      Wheat: '🌾', Rice: '🌾', Maize: '🌽', Mustard: '🌼', Moong: '🌿',
+      Cotton: '☁️', Soybean: '🫘', Gram: '🫘', Potato: '🥔', Tomato: '🍅',
+    };
+    return map[name] || '🌱';
+  };
+
+  const formatPrice = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto space-y-6">
@@ -56,8 +85,8 @@ export default function DashboardPage() {
         <div className="relative z-10 p-6 md:p-8 flex flex-col lg:flex-row gap-8 justify-between">
           <div className="w-full lg:max-w-xl min-w-0">
             <h1 className={`text-3xl md:text-4xl font-extrabold mb-1 ${isDark ? 'text-white' : 'text-gray-800'}`}>
-              Good Morning, <br/>
-              <span className={isDark ? 'text-green-400' : 'text-green-700'}>{userName} !</span> 👋
+              {getGreeting()}, {getGreetingEmoji()}<br/>
+              <span className={isDark ? 'text-green-400' : 'text-green-700'}>{userName}!</span> 👋
             </h1>
             <p className={`font-medium mb-6 ${isDark ? 'text-gray-300' : 'text-gray-600'}`}>Let&apos;s make your farming better today.</p>
 
@@ -103,27 +132,39 @@ export default function DashboardPage() {
           {/* Weather Card */}
           <div className="lg:w-72 w-full flex-shrink-0 bg-black/40 backdrop-blur-md rounded-2xl p-5 border border-white/10 text-white shadow-xl self-center lg:self-start">
             <div className="text-sm font-medium text-white/80 mb-2">Today&apos;s Weather</div>
-            <div className="flex items-end justify-between mb-4">
-              <div>
-                <div className="text-5xl font-bold leading-none mb-1">29°C</div>
-                <div className="text-sm text-white/90">Partly Cloudy</div>
-              </div>
-              <CloudSun size={48} className="text-yellow-300 pb-2" />
-            </div>
-            <div className="grid grid-cols-3 gap-2 border-t border-white/20 pt-4 mb-4">
-              <div>
-                <div className="text-white/60 text-[10px] mb-0.5 flex items-center gap-1"><Droplet size={10}/> Humidity</div>
-                <div className="font-semibold text-sm">61%</div>
-              </div>
-              <div>
-                <div className="text-white/60 text-[10px] mb-0.5 flex items-center gap-1"><Wind size={10}/> Wind</div>
-                <div className="font-semibold text-sm">12 km/h</div>
-              </div>
-              <div>
-                <div className="text-white/60 text-[10px] mb-0.5 flex items-center gap-1"><Umbrella size={10}/> Rain</div>
-                <div className="font-semibold text-sm">20%</div>
-              </div>
-            </div>
+            {loading && !weather ? (
+              <div className="text-sm text-white/70 py-8 text-center">Loading weather…</div>
+            ) : (
+              <>
+                <div className="flex items-end justify-between mb-4">
+                  <div>
+                    <div className="text-5xl font-bold leading-none mb-1">
+                      {weather ? `${Math.round(weather.current.main.temp)}°C` : '—'}
+                    </div>
+                    <div className="text-sm text-white/90 capitalize">
+                      {weather?.current.weather?.[0]?.description || 'Unavailable'}
+                    </div>
+                  </div>
+                  <CloudSun size={48} className="text-yellow-300 pb-2" />
+                </div>
+                <div className="grid grid-cols-3 gap-2 border-t border-white/20 pt-4 mb-4">
+                  <div>
+                    <div className="text-white/60 text-[10px] mb-0.5 flex items-center gap-1"><Droplet size={10}/> Humidity</div>
+                    <div className="font-semibold text-sm">{weather ? `${weather.current.main.humidity}%` : '—'}</div>
+                  </div>
+                  <div>
+                    <div className="text-white/60 text-[10px] mb-0.5 flex items-center gap-1"><Wind size={10}/> Wind</div>
+                    <div className="font-semibold text-sm">{weather ? `${Math.round(weather.current.wind.speed * 3.6)} km/h` : '—'}</div>
+                  </div>
+                  <div>
+                    <div className="text-white/60 text-[10px] mb-0.5 flex items-center gap-1"><Umbrella size={10}/> Rain</div>
+                    <div className="font-semibold text-sm">
+                      {weather?.forecast?.list?.[0]?.pop != null ? `${Math.round(weather.forecast.list[0].pop * 100)}%` : '—'}
+                    </div>
+                  </div>
+                </div>
+              </>
+            )}
             <Link href="/dashboard/weather" className="w-full py-2 text-sm font-medium flex items-center justify-center gap-2 bg-white/10 hover:bg-white/20 rounded-xl transition-colors">
               View Full Forecast <ArrowRight size={14} />
             </Link>
@@ -172,22 +213,20 @@ export default function DashboardPage() {
                 </tr>
               </thead>
               <tbody className={`divide-y ${isDark ? 'divide-gray-800' : 'divide-gray-50'}`}>
-                {[
-                  { crop: 'Wheat (गेहूं)', icon: '🌾', min: '₹2,050', max: '₹2,150', trend: '+3.2%', isUp: true },
-                  { crop: 'Paddy (धान)', icon: '🌾', min: '₹1,850', max: '₹1,960', trend: '+2.1%', isUp: true },
-                  { crop: 'Maize (మొక్కజొన్న)', icon: '🌽', min: '₹1,780', max: '₹1,920', trend: '-0.6%', isUp: false },
-                  { crop: 'Mustard (सरसों)', icon: '🌼', min: '₹5,650', max: '₹5,950', trend: '+1.7%', isUp: true },
-                ].map((row, i) => (
-                  <tr key={i} onClick={() => router.push('/dashboard/mandi-prices')} className={`cursor-pointer transition-colors ${isDark ? 'hover:bg-gray-800/50' : 'hover:bg-gray-50/50'}`}>
+                {loading && mandiPrices.length === 0 ? (
+                  <tr><td colSpan={4} className={`py-6 text-center text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Loading prices…</td></tr>
+                ) : mandiPrices.length === 0 ? (
+                  <tr><td colSpan={4} className={`py-6 text-center text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>No mandi data yet</td></tr>
+                ) : mandiPrices.map((row) => (
+                  <tr key={row._id} onClick={() => router.push('/dashboard/mandi-prices')} className={`cursor-pointer transition-colors ${isDark ? 'hover:bg-gray-800/50' : 'hover:bg-gray-50/50'}`}>
                     <td className={`py-3 flex items-center gap-2 font-medium ${isDark ? 'text-white' : 'text-gray-800'}`}>
-                      <span className="text-lg">{row.icon}</span> {row.crop}
+                      <span className="text-lg">{cropEmoji(row.commodity)}</span> {row.commodity} ({row.commodityHindi})
                     </td>
-                    <td className={`py-3 text-right ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{row.min}</td>
-                    <td className={`py-3 text-right font-semibold ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>{row.max}</td>
+                    <td className={`py-3 text-right ${isDark ? 'text-gray-400' : 'text-gray-600'}`}>{formatPrice(row.minPrice)}</td>
+                    <td className={`py-3 text-right font-semibold ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>{formatPrice(row.maxPrice)}</td>
                     <td className="py-3 text-right">
-                      <span className={`inline-flex text-[10px] font-bold px-1.5 py-0.5 rounded items-center gap-0.5 ${row.isUp ? (isDark ? 'text-green-400 bg-[rgba(34,197,94,0.15)]' : 'text-green-600 bg-green-50') : (isDark ? 'text-red-400 bg-[rgba(239,68,68,0.15)]' : 'text-red-600 bg-red-50')}`}>
-                        {row.isUp ? <TrendingUp size={10}/> : <TrendingUp size={10} className="rotate-180" />}
-                        {row.trend}
+                      <span className={`inline-flex text-[10px] font-bold px-1.5 py-0.5 rounded items-center gap-0.5 ${isDark ? 'text-green-400 bg-[rgba(34,197,94,0.15)]' : 'text-green-600 bg-green-50'}`}>
+                        <TrendingUp size={10}/> Live
                       </span>
                     </td>
                   </tr>
@@ -205,20 +244,39 @@ export default function DashboardPage() {
               <button onClick={() => router.push('/dashboard/disease-detection')} className={`text-xs font-medium flex items-center hover:underline ${isDark ? 'text-green-400' : 'text-green-600'}`}>View All <ChevronRight size={14}/></button>
             </div>
             <div className="space-y-3">
-              <div onClick={() => router.push('/dashboard/disease-detection')} className={`flex gap-3 p-2 rounded-xl transition-colors border cursor-pointer ${isDark ? 'hover:bg-gray-800 border-transparent hover:border-gray-700' : 'hover:bg-gray-50 border-transparent hover:border-gray-100'}`}>
-                <div className={`w-16 h-12 rounded-lg overflow-hidden flex-shrink-0 ${isDark ? 'bg-gray-800' : 'bg-gray-100'}`}>
-                  <Image src="/tomato_leaf_disease_1779607399731.png" alt="Disease" width={64} height={48} className="object-cover w-full h-full" />
-                </div>
-                <div className="flex-1">
-                  <div className="flex justify-between items-start">
-                    <h4 className={`font-bold text-sm leading-tight ${isDark ? 'text-white' : 'text-gray-800'}`}>Tomato - Early Blight</h4>
-                    <span className={`font-bold rounded-full text-[9px] py-0.5 px-2 ${isDark ? 'text-red-400 bg-[rgba(239,68,68,0.15)]' : 'text-red-700 bg-red-100'}`}>Severe</span>
+              {loading && diseaseReports.length === 0 ? (
+                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Loading scans…</p>
+              ) : diseaseReports.length === 0 ? (
+                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>No disease scans yet. Upload a leaf photo to get started.</p>
+              ) : diseaseReports.map((report) => {
+                const severity = SEVERITY_CONFIG[report.diagnosis.severity];
+                return (
+                  <div key={report._id} onClick={() => router.push('/dashboard/disease-detection')} className={`flex gap-3 p-2 rounded-xl transition-colors border cursor-pointer ${isDark ? 'hover:bg-gray-800 border-transparent hover:border-gray-700' : 'hover:bg-gray-50 border-transparent hover:border-gray-100'}`}>
+                    <div className={`w-16 h-12 rounded-lg overflow-hidden flex-shrink-0 ${isDark ? 'bg-gray-800' : 'bg-gray-100'}`}>
+                      {report.imageUrl ? (
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <img src={report.imageUrl} alt="Scan" className="object-cover w-full h-full" />
+                      ) : (
+                        <Image src="/tomato_leaf_disease_1779607399731.png" alt="Disease" width={64} height={48} className="object-cover w-full h-full" />
+                      )}
+                    </div>
+                    <div className="flex-1">
+                      <div className="flex justify-between items-start">
+                        <h4 className={`font-bold text-sm leading-tight ${isDark ? 'text-white' : 'text-gray-800'}`}>
+                          {report.cropType} - {report.diagnosis.disease}
+                        </h4>
+                        <span className={`font-bold rounded-full text-[9px] py-0.5 px-2 ${severity.color} ${severity.bg}`}>
+                          {severity.label}
+                        </span>
+                      </div>
+                      <p className={`text-xs mt-1 flex items-center gap-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
+                        <CheckCircle2 size={12} className={isDark ? 'text-green-400' : 'text-green-500'} />
+                        {Math.round(report.diagnosis.confidence > 1 ? report.diagnosis.confidence : report.diagnosis.confidence * 100)}% Confidence
+                      </p>
+                    </div>
                   </div>
-                  <p className={`text-xs mt-1 flex items-center gap-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>
-                    <CheckCircle2 size={12} className={isDark ? 'text-green-400' : 'text-green-500'} /> 92% Confidence
-                  </p>
-                </div>
-              </div>
+                );
+              })}
             </div>
           </div>
 
@@ -238,12 +296,17 @@ export default function DashboardPage() {
             </div>
             <div className="flex justify-between items-center text-sm">
               <div>
-                <div className={`text-xs font-medium ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Nearest Mandi</div>
-                <div className={`font-bold flex items-center gap-1 ${isDark ? 'text-white' : 'text-gray-800'}`}><MapPin size={12} className={isDark ? 'text-green-400' : 'text-green-600'}/> 24 km</div>
+                <div className={`text-xs font-medium ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Active Route</div>
+                <div className={`font-bold flex items-center gap-1 ${isDark ? 'text-white' : 'text-gray-800'}`}>
+                  <MapPin size={12} className={isDark ? 'text-green-400' : 'text-green-600'}/>
+                  {logistics[0]?.pickupLocation?.split(',')[0] || 'No routes yet'}
+                </div>
               </div>
               <div className="text-right">
-                <div className={`text-xs font-medium ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Est. Time</div>
-                <div className={`font-bold ${isDark ? 'text-orange-400' : 'text-orange-600'}`}>35 min</div>
+                <div className={`text-xs font-medium ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Price</div>
+                <div className={`font-bold ${isDark ? 'text-orange-400' : 'text-orange-600'}`}>
+                  {logistics[0]?.price || '—'}
+                </div>
               </div>
               <div className={`w-10 h-10 rounded-full flex items-center justify-center flex-shrink-0 ${isDark ? 'bg-gray-800' : 'bg-green-100'}`}>
                 <Truck size={20} className={isDark ? 'text-green-400' : 'text-green-700'} />
@@ -260,24 +323,23 @@ export default function DashboardPage() {
               <button onClick={() => router.push('/dashboard/weather')} className={`text-xs font-medium flex items-center hover:underline ${isDark ? 'text-green-400' : 'text-green-600'}`}>View All <ChevronRight size={14}/></button>
             </div>
             <div className="space-y-4">
-              <div onClick={() => router.push('/dashboard/weather')} className="flex gap-3 items-start cursor-pointer hover:opacity-85 transition-opacity">
-                <div className={`mt-0.5 w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isDark ? 'bg-[rgba(59,130,246,0.15)]' : 'bg-blue-50'}`}>
-                  <CloudSun size={16} className={isDark ? 'text-blue-400' : 'text-blue-500'} />
+              {alerts.length === 0 ? (
+                <p className={`text-sm ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>No alerts right now. You&apos;re all caught up.</p>
+              ) : alerts.map((alert, i) => (
+                <div key={i} onClick={() => router.push(alert.icon === 'weather' ? '/dashboard/weather' : '/dashboard/mandi-prices')} className="flex gap-3 items-start cursor-pointer hover:opacity-85 transition-opacity">
+                  <div className={`mt-0.5 w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${alert.icon === 'weather' ? (isDark ? 'bg-[rgba(59,130,246,0.15)]' : 'bg-blue-50') : (isDark ? 'bg-[rgba(249,115,22,0.15)]' : 'bg-orange-50')}`}>
+                    {alert.icon === 'weather' ? (
+                      <CloudSun size={16} className={isDark ? 'text-blue-400' : 'text-blue-500'} />
+                    ) : (
+                      <TrendingUp size={16} className={isDark ? 'text-orange-400' : 'text-orange-500'} />
+                    )}
+                  </div>
+                  <div className="flex-1">
+                    <p className={`text-sm font-medium leading-snug ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>{alert.text}</p>
+                    <p className={`text-[10px] mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{alert.time}</p>
+                  </div>
                 </div>
-                <div className="flex-1">
-                  <p className={`text-sm font-medium leading-snug ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>Heavy rainfall expected in Western UP in next 2 days</p>
-                  <p className={`text-[10px] mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>2h ago</p>
-                </div>
-              </div>
-              <div onClick={() => router.push('/dashboard/weather')} className="flex gap-3 items-start cursor-pointer hover:opacity-85 transition-opacity">
-                <div className={`mt-0.5 w-8 h-8 rounded-full flex items-center justify-center flex-shrink-0 ${isDark ? 'bg-[rgba(249,115,22,0.15)]' : 'bg-orange-50'}`}>
-                  <TrendingUp size={16} className={isDark ? 'text-orange-400' : 'text-orange-500'} />
-                </div>
-                <div className="flex-1">
-                  <p className={`text-sm font-medium leading-snug ${isDark ? 'text-gray-200' : 'text-gray-800'}`}>Wheat prices increased by 3.2% in your district</p>
-                  <p className={`text-[10px] mt-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>5h ago</p>
-                </div>
-              </div>
+              ))}
             </div>
           </div>
 
@@ -290,21 +352,15 @@ export default function DashboardPage() {
               <p className={`text-xs mb-4 font-medium ${isDark ? 'text-gray-300' : 'text-green-800/80'}`}>Based on your soil, weather & season, these crops are best for you:</p>
               
               <div className="grid grid-cols-3 gap-2">
-                <div onClick={() => router.push('/dashboard/crop-recommendation')} className={`cursor-pointer hover:scale-[1.03] transition-all rounded-xl p-2 text-center shadow-sm border ${isDark ? 'bg-[#1e293b] border-gray-700' : 'bg-white border-green-100'}`}>
-                  <div className="text-2xl mb-1">🌾</div>
-                  <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-gray-800'}`}>Wheat</div>
-                  <div className={`text-[9px] font-medium ${isDark ? 'text-green-400' : 'text-green-600'}`}>High Yield</div>
-                </div>
-                <div onClick={() => router.push('/dashboard/crop-recommendation')} className={`cursor-pointer hover:scale-[1.03] transition-all rounded-xl p-2 text-center shadow-sm border ${isDark ? 'bg-[#1e293b] border-gray-700' : 'bg-white border-green-100'}`}>
-                  <div className="text-2xl mb-1">🌼</div>
-                  <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-gray-800'}`}>Mustard</div>
-                  <div className={`text-[9px] font-medium ${isDark ? 'text-orange-400' : 'text-orange-500'}`}>Profitable</div>
-                </div>
-                <div onClick={() => router.push('/dashboard/crop-recommendation')} className={`cursor-pointer hover:scale-[1.03] transition-all rounded-xl p-2 text-center shadow-sm border opacity-70 ${isDark ? 'bg-[#1e293b] border-gray-700' : 'bg-white border-green-100'}`}>
-                  <div className="text-2xl mb-1">🌿</div>
-                  <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-gray-800'}`}>Moong</div>
-                  <div className={`text-[9px] font-medium ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Low Risk</div>
-                </div>
+                {(seasonalCrops.length > 0 ? seasonalCrops : ['Wheat', 'Mustard', 'Moong']).map((crop, i) => (
+                  <div key={crop} onClick={() => router.push('/dashboard/crop-recommendation')} className={`cursor-pointer hover:scale-[1.03] transition-all rounded-xl p-2 text-center shadow-sm border ${isDark ? 'bg-[#1e293b] border-gray-700' : 'bg-white border-green-100'} ${i === 2 ? 'opacity-70' : ''}`}>
+                    <div className="text-2xl mb-1">{cropEmoji(crop)}</div>
+                    <div className={`font-bold text-sm ${isDark ? 'text-white' : 'text-gray-800'}`}>{crop}</div>
+                    <div className={`text-[9px] font-medium ${i === 0 ? (isDark ? 'text-green-400' : 'text-green-600') : i === 1 ? (isDark ? 'text-orange-400' : 'text-orange-500') : (isDark ? 'text-gray-400' : 'text-gray-500')}`}>
+                      {i === 0 ? 'Season pick' : i === 1 ? 'Recommended' : 'Option'}
+                    </div>
+                  </div>
+                ))}
               </div>
             </div>
             

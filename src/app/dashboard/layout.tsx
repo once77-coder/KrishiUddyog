@@ -11,10 +11,9 @@ import Sidebar from '@/components/layout/Sidebar';
 import { Menu, Search, MapPin, CloudSun, Bell, Globe } from 'lucide-react';
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
-  const { user, isAuthenticated } = useAuthStore();
+  const { user, token, hasHydrated } = useAuthStore();
   const { toggleMobileMenu, theme } = useUIStore();
   const { locale, setLanguage, t } = useLanguageStore();
-  const [mounted, setMounted] = useState(false);
   const [isLangOpen, setIsLangOpen] = useState(false);
   const [isNotifOpen, setIsNotifOpen] = useState(false);
   const [notifications, setNotifications] = useState([
@@ -52,7 +51,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     },
   ]);
   const router = useRouter();
-
   const isDark = theme === 'dark';
   const unreadCount = notifications.filter((n) => n.unread).length;
 
@@ -70,28 +68,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setNotifications([]);
   };
 
-  useEffect(() => { setMounted(true); }, []);
-
-  // Client-side auth guard
   useEffect(() => {
-    if (mounted && !isAuthenticated) router.replace('/');
-  }, [mounted, isAuthenticated, router]);
+    if (hasHydrated && !token) {
+      router.replace('/login');
+    }
+  }, [hasHydrated, token, router]);
 
-  if (!mounted) {
+  if (!hasHydrated || !token) {
     return (
-      <div className={`min-h-screen flex items-center justify-center ${isDark ? 'bg-[#0f172a]' : 'bg-[#f8fafc]'}`}>
+      <div className="min-h-screen flex items-center justify-center bg-[#0f172a]">
         <div className="flex flex-col items-center gap-4">
           <div className="w-12 h-12 rounded-full border-2 border-green-500 border-t-transparent animate-spin" />
-          <p className={`text-sm font-medium ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>Loading dashboard…</p>
+          <p className="text-sm font-medium text-gray-400">Loading dashboard…</p>
         </div>
-      </div>
-    );
-  }
-
-  if (!isAuthenticated) {
-    return (
-      <div className={`min-h-screen flex items-center justify-center ${isDark ? 'bg-[#0f172a]' : 'bg-[#f8fafc]'}`}>
-        <div className="w-12 h-12 rounded-full border-2 border-green-500 border-t-transparent animate-spin" />
       </div>
     );
   }
@@ -168,7 +157,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             <div className={`hidden lg:flex items-center gap-2 text-sm font-medium px-3 py-1.5 rounded-full border ${isDark ? 'bg-gray-800 border-gray-700 text-gray-300' : 'bg-gray-50 border-gray-100 text-gray-600'}`}>
               <MapPin size={16} className="text-green-500" />
-              {user?.location ? `${user.location.district}, ${user.location.state}` : 'Muzaffarnagar, UP'}
+              {user?.location?.district && user?.location?.state
+                ? `${user.location.district}, ${user.location.state}`
+                : user?.location?.state || user?.location?.district || 'Muzaffarnagar, UP'
+              }
             </div>
             
             <div className={`hidden xl:flex items-center gap-3 px-3 py-1.5 rounded-full border ${isDark ? 'bg-[rgba(59,130,246,0.1)] border-[rgba(59,130,246,0.2)]' : 'bg-blue-50/50 border-blue-100'}`}>

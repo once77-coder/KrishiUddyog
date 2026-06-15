@@ -2,6 +2,8 @@ import type { Metadata, Viewport } from 'next';
 import './globals.css';
 import { LanguageHydrator } from '@/components/LanguageHydrator';
 import { ThemeHydrator } from '@/components/ThemeHydrator';
+import { AuthHydrator } from '@/components/AuthHydrator';
+import { ToastContainer } from '@/components/ui/Toast';
 
 export const metadata: Metadata = {
   title: {
@@ -35,8 +37,10 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
       </head>
       <body>
+        <AuthHydrator />
         <LanguageHydrator />
         <ThemeHydrator />
+        <ToastContainer />
         {children}
       </body>
     </html>
