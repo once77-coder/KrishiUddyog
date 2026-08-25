@@ -1,5 +1,5 @@
 'use client';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useLanguageStore } from '@/store/languageStore';
 import { useUIStore } from '@/store/uiStore';
 import { Users, Search, MessageCircle, Heart, Share2, Award, TrendingUp, ChevronRight, X, Loader2 } from 'lucide-react';
@@ -22,23 +22,22 @@ export default function CommunityPage() {
   const [isCommenting, setIsCommenting] = useState<string | null>(null);
   const toast = useToast();
 
-  const fetchPosts = async () => {
+  const fetchPosts = useCallback(async () => {
     try {
       const res = await api.get('/community');
       if (res.data?.data) {
         setDiscussions(res.data.data);
       }
-    } catch (error) {
+    } catch (_error) {
       toast.error('Failed to load posts');
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     fetchPosts();
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [fetchPosts]);
 
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -277,10 +276,9 @@ export default function CommunityPage() {
 
                       <div className="flex gap-3 items-center mt-2">
                         <div className={`w-8 h-8 rounded-full overflow-hidden flex-shrink-0 flex items-center justify-center ${isDark ? 'bg-green-900/20' : 'bg-green-50'}`}>
-                          {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                          {(user as any)?.avatar ? (
+                          {(user as { avatar?: string })?.avatar ? (
                             /* eslint-disable-next-line @next/next/no-img-element */
-                            <img src={(user as any).avatar} alt="Avatar" className="w-full h-full object-cover" />
+                            <img src={(user as { avatar?: string }).avatar} alt="Avatar" className="w-full h-full object-cover" />
                           ) : (
                             <div className="w-full h-full flex items-center justify-center text-sm">👨🏽‍🌾</div>
                           )}

@@ -1,5 +1,5 @@
 'use client';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useAuthStore } from '@/store/authStore';
 import { LANGUAGES } from '@/lib/constants';
@@ -9,6 +9,18 @@ import { Save, User, Bell, Shield, Globe, Loader2, Camera, Check, Moon, Sun, Key
 import api from '@/lib/api';
 import { useToast } from '@/components/ui/Toast';
 
+// ── Helper Subcomponents ─────────────────────────────────────
+const ToggleSwitch = ({ enabled, onToggle, isDark = false }: { enabled: boolean; onToggle: () => void; isDark?: boolean }) => (
+  <button
+    type="button"
+    onClick={onToggle}
+    className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${enabled ? 'bg-green-500' : isDark ? 'bg-gray-600' : 'bg-gray-200'}`}
+  >
+    <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-200 shadow-sm ${enabled ? 'right-1' : 'left-1'}`} />
+  </button>
+);
+
+// ── Component Definition ─────────────────────────────────────
 export default function SettingsPage() {
   const { user, updateUser } = useAuthStore();
   const { t, locale, setLanguage } = useLanguageStore();
@@ -30,13 +42,6 @@ export default function SettingsPage() {
   const [notifPrices, setNotifPrices] = useState(true);
   const [notifCommunity, setNotifCommunity] = useState(false);
   const [notifSchemes, setNotifSchemes] = useState(true);
-
-  useEffect(() => {
-    if (user) {
-      setName(user.name || '');
-      setPhone(user.phone || '');
-    }
-  }, [user]);
 
   const handleProfileSave = async () => {
     if (!name.trim() || !phone.trim()) {
@@ -84,15 +89,6 @@ export default function SettingsPage() {
     { id: 'notifications', label: 'Notifications', icon: Bell,   color: 'text-amber-500',  bg: 'bg-amber-50' },
     { id: 'privacy',       label: 'Privacy',        icon: Shield, color: 'text-purple-500', bg: 'bg-purple-50' },
   ];
-
-  const ToggleSwitch = ({ enabled, onToggle }: { enabled: boolean; onToggle: () => void }) => (
-    <button
-      onClick={onToggle}
-      className={`relative w-12 h-6 rounded-full transition-colors duration-200 ${enabled ? 'bg-green-500' : isDark ? 'bg-gray-600' : 'bg-gray-200'}`}
-    >
-      <div className={`w-4 h-4 bg-white rounded-full absolute top-1 transition-all duration-200 shadow-sm ${enabled ? 'right-1' : 'left-1'}`} />
-    </button>
-  );
 
   const notifSettings = [
     { label: '🌤️ Weather Alerts', desc: 'Rain warnings, storm alerts for your region', enabled: notifWeather, toggle: () => setNotifWeather(v => !v) },

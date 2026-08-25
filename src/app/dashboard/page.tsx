@@ -1,29 +1,46 @@
 'use client';
+
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
+
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import { useDashboard } from '@/hooks/useDashboard';
 import { SEVERITY_CONFIG } from '@/types/disease.types';
 import { 
-  CloudSun, Mic, Droplet, Wind, Umbrella, ArrowRight, 
-  TrendingUp, Microscope, ShoppingCart, Truck, Leaf, 
-  ChevronRight, CheckCircle2, MapPin, Send
+  CloudSun, 
+  Mic, 
+  Droplet, 
+  Wind, 
+  Umbrella, 
+  ArrowRight, 
+  TrendingUp, 
+  Microscope, 
+  ShoppingCart, 
+  Truck, 
+  Leaf, 
+  ChevronRight, 
+  CheckCircle2, 
+  MapPin, 
+  Send 
 } from 'lucide-react';
 
+// ── Component Definition ─────────────────────────────────────
 export default function DashboardPage() {
+  // ── 1. Hooks & Store ───────────────────────────────────────
   const { user } = useAuthStore();
   const { theme } = useUIStore();
   const router = useRouter();
   const { weather, mandiPrices, diseaseReports, logistics, seasonalCrops, alerts, loading } = useDashboard();
-  const userName = user?.name || 'Farmer';
 
+  // ── 2. State & Constants ───────────────────────────────────
+  const userName = user?.name || 'Farmer';
   const isDark = theme === 'dark';
   const [aiQuery, setAiQuery] = useState('');
 
-  // Time-of-day greeting
+  // ── 3. Helper Functions ────────────────────────────────────
   const getGreeting = () => {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 12) return 'Good Morning';
@@ -31,6 +48,7 @@ export default function DashboardPage() {
     if (hour >= 17 && hour < 21) return 'Good Evening';
     return 'Good Night';
   };
+
   const getGreetingEmoji = () => {
     const hour = new Date().getHours();
     if (hour >= 5 && hour < 12) return '🌅';
@@ -40,14 +58,15 @@ export default function DashboardPage() {
   };
 
   const exploreFeatures = [
-    { name: 'Disease Scan', desc: 'Detect crop diseases using AI', icon: Microscope, color: isDark ? 'text-green-400' : 'text-green-600', bg: isDark ? 'bg-[rgba(34,197,94,0.15)]' : 'bg-green-50', href: '/dashboard/disease-detection' },
-    { name: 'Mandi Prices', desc: 'Live prices from mandis', icon: TrendingUp, color: isDark ? 'text-blue-400' : 'text-blue-600', bg: isDark ? 'bg-[rgba(59,130,246,0.15)]' : 'bg-blue-50', href: '/dashboard/mandi-prices' },
-    { name: 'Weather', desc: 'Live weather & forecast', icon: CloudSun, color: isDark ? 'text-orange-400' : 'text-orange-500', bg: isDark ? 'bg-[rgba(249,115,22,0.15)]' : 'bg-orange-50', href: '/dashboard/weather' },
-    { name: 'Marketplace', desc: 'Buy & sell crops & equipment', icon: ShoppingCart, color: isDark ? 'text-purple-400' : 'text-purple-600', bg: isDark ? 'bg-[rgba(168,85,247,0.15)]' : 'bg-purple-50', href: '/dashboard/marketplace' },
-    { name: 'Logistics', desc: 'Find transport & routes', icon: Truck, color: isDark ? 'text-teal-400' : 'text-teal-600', bg: isDark ? 'bg-[rgba(20,184,166,0.15)]' : 'bg-teal-50', href: '/dashboard/logistics' },
-    { name: 'Crop Advisory', desc: 'AI-based crop recommendations', icon: Leaf, color: isDark ? 'text-emerald-400' : 'text-emerald-600', bg: isDark ? 'bg-[rgba(16,185,129,0.15)]' : 'bg-emerald-50', href: '/dashboard/crop-recommendation' },
+    { name: 'Disease Scan', desc: 'Detect crop diseases using AI', icon: Microscope, color: 'text-emerald-800', bg: 'bg-emerald-100/80 border border-emerald-200/90', href: '/dashboard/disease-detection' },
+    { name: 'Mandi Prices', desc: 'Live prices from mandis', icon: TrendingUp, color: 'text-amber-800', bg: 'bg-amber-100/80 border border-amber-200/90', href: '/dashboard/mandi-prices' },
+    { name: 'Weather', desc: 'Live weather & forecast', icon: CloudSun, color: 'text-orange-800', bg: 'bg-orange-100/80 border border-orange-200/90', href: '/dashboard/weather' },
+    { name: 'Marketplace', desc: 'Buy & sell crops & produce', icon: ShoppingCart, color: 'text-orange-900', bg: 'bg-orange-100/80 border border-orange-200/90', href: '/dashboard/marketplace' },
+    { name: 'Logistics', desc: 'Find transport & routes', icon: Truck, color: 'text-sky-800', bg: 'bg-sky-100/80 border border-sky-200/90', href: '/dashboard/logistics' },
+    { name: 'Crop Advisory', desc: 'AI-based crop recommendations', icon: Leaf, color: 'text-green-800', bg: 'bg-green-100/80 border border-green-200/90', href: '/dashboard/crop-recommendation' },
   ];
 
+  // ── 4. Handlers ────────────────────────────────────────────
   const handleAISubmit = () => {
     if (aiQuery.trim()) {
       router.push(`/dashboard/assistant?q=${encodeURIComponent(aiQuery.trim())}`);
@@ -66,6 +85,7 @@ export default function DashboardPage() {
 
   const formatPrice = (n: number) => `₹${n.toLocaleString('en-IN')}`;
 
+  // ── 5. Render ──────────────────────────────────────────────
   return (
     <div className="p-4 md:p-6 max-w-7xl mx-auto space-y-6">
       
@@ -179,14 +199,14 @@ export default function DashboardPage() {
         </div>
         <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4">
           {exploreFeatures.map((f, i) => (
-            <Link href={f.href} key={i} className={`p-4 rounded-2xl shadow-sm border transition-shadow group cursor-pointer flex flex-col items-center text-center ${isDark ? 'bg-[#1e293b] border-gray-800 hover:shadow-gray-900/50' : 'bg-white border-gray-100 hover:shadow-md'}`}>
-              <div className={`w-12 h-12 rounded-2xl ${f.bg} flex items-center justify-center mb-2 group-hover:scale-110 transition-transform`}>
-                <f.icon className={f.color} size={24} />
+            <Link href={f.href} key={i} className="p-4 rounded-xl shadow-2xs border border-stone-200/90 bg-white transition-all group cursor-pointer flex flex-col items-center text-center hover:border-emerald-600/40 hover:shadow-md">
+              <div className={`w-11 h-11 rounded-lg ${f.bg} flex items-center justify-center mb-2.5 group-hover:scale-105 transition-transform`}>
+                <f.icon className={f.color} size={22} />
               </div>
-              <div className={`font-bold text-sm leading-tight mb-1 ${isDark ? 'text-white' : 'text-gray-800'}`}>{f.name}</div>
-              <div className={`text-[10px] leading-tight flex-1 ${isDark ? 'text-gray-400' : 'text-gray-500'}`}>{f.desc}</div>
-              <div className={`mt-3 w-6 h-6 rounded-full flex items-center justify-center transition-colors ${isDark ? 'bg-gray-800 group-hover:bg-[rgba(34,197,94,0.2)]' : 'bg-gray-50 group-hover:bg-green-100'}`}>
-                <ArrowRight size={12} className={`text-gray-400 ${isDark ? 'group-hover:text-green-400' : 'group-hover:text-green-600'}`} />
+              <div className="font-bold text-sm leading-tight text-stone-900 group-hover:text-emerald-800 transition-colors mb-1">{f.name}</div>
+              <div className="text-[11px] leading-relaxed flex-1 text-stone-600">{f.desc}</div>
+              <div className="mt-3 w-6 h-6 rounded-full bg-emerald-50 group-hover:bg-emerald-100 flex items-center justify-center transition-colors">
+                <ArrowRight size={12} className="text-emerald-800" />
               </div>
             </Link>
           ))}

@@ -2,7 +2,7 @@
 import { useState, useCallback } from 'react';
 import { useDropzone } from 'react-dropzone';
 import { useDiseaseDetection } from '@/hooks/useDiseaseDetection';
-import { COMMON_CROPS, SEVERITY_CONFIG, DiseaseReport } from '@/types/disease.types';
+import { COMMON_CROPS, SEVERITY_CONFIG } from '@/types/disease.types';
 import { INDIAN_STATES } from '@/types/crop.types';
 import { useLanguageStore } from '@/store/languageStore';
 import { useUIStore } from '@/store/uiStore';

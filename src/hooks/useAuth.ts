@@ -29,7 +29,7 @@ export const useAuth = () => {
         axiosErr?.message ||
         'Login failed. Please try again.';
       const friendlyMsg = msg.toLowerCase().includes('invalid phone')
-        ? 'Wrong phone number or password. Tap "Use demo account" or register a new account.'
+        ? 'Wrong phone number or password. Try demo credentials or create a new account.'
         : msg;
       setError(friendlyMsg);
     } finally {

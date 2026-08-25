@@ -19,7 +19,7 @@ export const useUIStore = create<UIStore>()(
       isSidebarOpen: true,
       isMobileMenuOpen: false,
       isLoading: false,
-      theme: 'dark',
+      theme: 'light',
 
       toggleSidebar: () => set((s) => ({ isSidebarOpen: !s.isSidebarOpen })),
       toggleMobileMenu: () => set((s) => ({ isMobileMenuOpen: !s.isMobileMenuOpen })),

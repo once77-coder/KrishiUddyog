@@ -1,7 +1,6 @@
 'use client';
 import React from 'react';
 import { useWeather } from '@/hooks/useWeather';
-import { useLanguageStore } from '@/store/languageStore';
 import { useUIStore } from '@/store/uiStore';
 import { CloudSun, CloudRain, Wind, Droplets, ThermometerSun, AlertTriangle, RefreshCw, Sun, MapPin } from 'lucide-react';
 

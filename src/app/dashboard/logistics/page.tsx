@@ -1,7 +1,6 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useLanguageStore } from '@/store/languageStore';
 import { useUIStore } from '@/store/uiStore';
 import { Truck, MapPin, Calendar, Package, Search, Loader2, User } from 'lucide-react';
 import { useToast } from '@/components/ui/Toast';

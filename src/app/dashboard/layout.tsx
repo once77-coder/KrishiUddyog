@@ -1,8 +1,9 @@
 'use client';
+
 import { useState, useEffect } from 'react';
-import Link from 'next/link';
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+
 import { useAuthStore } from '@/store/authStore';
 import { useUIStore } from '@/store/uiStore';
 import { useLanguageStore } from '@/store/languageStore';
@@ -10,7 +11,9 @@ import { LANGUAGES } from '@/lib/constants';
 import Sidebar from '@/components/layout/Sidebar';
 import { Menu, Search, MapPin, CloudSun, Bell, Globe } from 'lucide-react';
 
+// ── Dashboard Layout Component ───────────────────────────────
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
+  // ── 1. Hooks & State ───────────────────────────────────────
   const { user, token, hasHydrated } = useAuthStore();
   const { toggleMobileMenu, theme } = useUIStore();
   const { locale, setLanguage, t } = useLanguageStore();
@@ -50,10 +53,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       type: 'community',
     },
   ]);
+
   const router = useRouter();
   const isDark = theme === 'dark';
   const unreadCount = notifications.filter((n) => n.unread).length;
 
+  // ── 2. Handlers ────────────────────────────────────────────
   const markAsRead = (id: number) => {
     setNotifications((prev) =>
       prev.map((n) => (n.id === id ? { ...n, unread: false } : n))
@@ -68,12 +73,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     setNotifications([]);
   };
 
+  // ── 3. Effects ─────────────────────────────────────────────
   useEffect(() => {
     if (hasHydrated && !token) {
       router.replace('/login');
     }
   }, [hasHydrated, token, router]);
 
+  // ── 4. Loading State ───────────────────────────────────────
   if (!hasHydrated || !token) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#0f172a]">
@@ -85,8 +92,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     );
   }
 
+  // ── 5. Render Layout ───────────────────────────────────────
+
   return (
-    <div className={`flex h-screen ${isDark ? 'bg-[#0f172a] text-gray-100' : 'bg-[#f8fafc] text-[#0f172a]'} font-sans overflow-hidden`}>
+    <div className={`flex h-screen ${isDark ? 'bg-[#0f172a] text-gray-100' : 'bg-[#fafaf9] text-stone-900'} font-sans overflow-hidden`}>
       <Sidebar />
 
       {/* ── Main Content ─────────────────────────────────────── */}
@@ -247,10 +256,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             <div className={`flex items-center gap-3 md:pl-4 md:border-l cursor-pointer ${isDark ? 'border-gray-700' : 'border-gray-200'}`}>
               <div className={`w-9 h-9 rounded-full overflow-hidden border-2 flex-shrink-0 ${isDark ? 'border-[rgba(63,163,77,0.5)]' : 'border-green-100'}`}>
-                {/* eslint-disable-next-line @typescript-eslint/no-explicit-any */}
-                {(user as any)?.avatar ? (
+                {(user as { avatar?: string })?.avatar ? (
                   /* eslint-disable-next-line @next/next/no-img-element */
-                  <img src={(user as any).avatar} alt="Profile" className="object-cover w-full h-full" />
+                  <img src={(user as { avatar?: string }).avatar} alt="Profile" className="object-cover w-full h-full" />
                 ) : (
                   <Image src="/farmer_profile_1779607366553.png" alt="Profile" width={36} height={36} className="object-cover w-full h-full" />
                 )}

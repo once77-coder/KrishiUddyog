@@ -136,18 +136,6 @@ export default function CropRecommendationPage() {
               <div className="space-y-4">
                 {result.recommendations.map((rec, idx) => {
                   const medals = ['🥇', '🥈', '🥉'];
-                  const medalColors = [
-                    'from-yellow-50 to-amber-50 border-amber-200',
-                    'from-gray-50 to-slate-50 border-slate-200',
-                    'from-orange-50 to-red-50 border-orange-200',
-                  ];
-                  const medalColorsDark = [
-                    'from-yellow-900/20 to-amber-900/20 border-amber-700/40',
-                    'from-gray-800/50 to-slate-800/50 border-slate-600/40',
-                    'from-orange-900/20 to-red-900/20 border-orange-700/40',
-                  ];
-                  const accentColors = ['text-amber-700', 'text-slate-600', 'text-orange-700'];
-                  const accentColorsDark = ['text-yellow-400', 'text-slate-300', 'text-orange-400'];
 
                   return (
                     <div
